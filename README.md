@@ -57,7 +57,7 @@ Field your own policy by reusing the published player runnable with a different
 ```bash
 coworld upload-policy coworld-raid:latest --name my-raid \
   --run /bin/raid-player --use-llm \
-  --llm-model anthropic/claude-haiku-4.5 \
+  --llm-model anthropic/claude-haiku-5.5 \
   --secret-env PLAYER_PROMPT="<your strategy for all three roles>"
 ```
 
