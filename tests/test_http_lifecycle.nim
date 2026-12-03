@@ -211,7 +211,7 @@ proc main() =
     mockLastSlot = ""
   let dir1 = tmpRoot / "valid"
   let rc1 = runScenario(raidBin, playerBin, dir1, 18742,
-    endpoint, "anthropic/claude-haiku-4.5")
+    endpoint, "anthropic/claude-haiku-5.5")
   checkEq(rc1, 0, "valid HTTP episode exits 0")
   check(not fileExists(dir1 / "player_failure.json"),
     "no player_failure.json on valid episode")
@@ -224,7 +224,7 @@ proc main() =
       "zero fallback_turns on seat " & $s)
   withLock mockLock:
     check(mockCalls >= 1, "mock HTTP endpoint received real LLM calls")
-    checkEq(mockLastModel, "anthropic/claude-haiku-4.5",
+    checkEq(mockLastModel, "anthropic/claude-haiku-5.5",
       "COWORLD_LLM_MODEL forwarded verbatim")
     checkEq(mockLastSlot, "3", "X-Coworld-Player-Slot attributed to seat 3")
   done("genuine HTTP-to-game action with single-fenced JSON completes cleanly")
@@ -235,7 +235,7 @@ proc main() =
     mockCalls = 0
   let dir2 = tmpRoot / "partial_fail"
   let rc2 = runScenario(raidBin, playerBin, dir2, 18743,
-    endpoint, "anthropic/claude-haiku-4.5")
+    endpoint, "anthropic/claude-haiku-5.5")
   check(rc2 != 0, "ambiguous mid-episode reply exits non-zero")
   check(not fileExists(dir2 / "results.json"),
     "no results.json published on mid-episode policy failure")

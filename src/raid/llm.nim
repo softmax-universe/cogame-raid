@@ -248,7 +248,7 @@ proc newLlmClient*(): LlmClient =
     result.transport = ltSidecar
     result.sidecarEndpoint = sidecarEndpoint.strip(chars = {'/'}, leading = false)
     let envModel = getEnv("COWORLD_LLM_MODEL").strip()
-    result.model = if envModel.len > 0: envModel else: "anthropic/claude-haiku-4.5"
+    result.model = if envModel.len > 0: envModel else: "anthropic/claude-haiku-5.5"
     result.curl = newCurly()
     echo "raid llm: sidecar transport, model ", result.model
     return
@@ -273,7 +273,6 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int):
     tuple[url: string, headers: HttpHeaders, body: string] =
   var body = %*{
     "max_tokens": client.maxOutputTokens,
-    "temperature": 0.4,
     "system": system,
     "messages": [{"role": "user", "content": user}]
   }
@@ -283,8 +282,11 @@ proc requestFor*(client: LlmClient, system, user: string, slot: int):
   headers["content-type"] = "application/json"
   body["model"] = %client.model
   if client.transport == ltSidecar:
+    ## No temperature on the hosted path: the sidecar requires every sent
+    ## parameter to be supported, and Claude Haiku 5.5 accepts no temperature.
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
+    body["temperature"] = %0.4
     headers["x-api-key"] = client.apiKey
     headers["anthropic-version"] = AnthropicVersion
     result.url = AnthropicUrl
